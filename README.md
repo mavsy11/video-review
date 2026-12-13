@@ -22,11 +22,11 @@ Todo corre en tu máquina. No se sube nada.
 
 | | |
 | --- | --- |
-| Agente / Agent | [Claude Code](https://claude.com/claude-code) (o cualquier agente que lea skills / any agent that reads `SKILL.md` skills) |
-| Node | 18 o más nuevo / 18+ |
+| Agent | [Claude Code](https://claude.com/claude-code) (or any agent that reads `SKILL.md` skills) |
+| Node | 18+ |
 | ffmpeg + ffprobe | macOS `brew install ffmpeg` · Ubuntu/Debian `sudo apt install ffmpeg` · Windows `winget install Gyan.FFmpeg` |
-| Navegador / Browser | cualquiera / any (abre `localhost:4795`) |
-| Sistema / OS | macOS ✔ · Linux debería andar / should work · Windows sin probar / untested |
+| Browser | any (opens `localhost:4795`) |
+| OS | macOS ✔ · Linux should work · Windows untested |
 
 Sin `npm install`, sin cuentas, sin claves. Todo corre en tu máquina. / No dependencies, accounts or API keys; everything runs locally.
 
