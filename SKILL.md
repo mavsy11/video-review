@@ -7,7 +7,17 @@ description: Opens a video in a local player where the user draws on it (circle,
 
 El usuario mira el video, dibuja encima y escribe. Vos recibís, por nota: segundo y cuadro exactos, captura con y sin la marca, qué zona marcó y, si el proyecto lo permite, la escena, la frase de la voz y el renglón del guion.
 
-`R=~/.agents/skills/video-review/scripts/review.mjs` (definila en cada comando: la shell no guarda variables). Todo es local (127.0.0.1:4795); no se sube nada. Necesita Node y ffprobe.
+`R=~/.agents/skills/video-review/scripts/review.mjs` (definila en cada comando: la shell no guarda variables). Todo es local (127.0.0.1:4795); no se sube nada.
+
+## 0. Requisitos (la primera vez en una máquina)
+
+Necesita **Node 18+**, **ffmpeg** y **ffprobe** (vienen juntos), un navegador y el puerto 4795 libre (o `VIDEO_REVIEW_PORT`). Probada en macOS; en Linux debería andar; en Windows no está probada. Nada más: sin `npm install`, sin cuentas ni claves.
+
+```bash
+node $R check
+```
+
+Si algo dice FALTA, no lo instales por tu cuenta: decile al usuario qué falta y el comando para su sistema (lo imprime `check`; ffmpeg es `brew install ffmpeg` en macOS, `sudo apt install ffmpeg` en Ubuntu/Debian, `winget install Gyan.FFmpeg` en Windows) y seguí cuando confirme. `open` también lo revisa y no arranca si falta algo.
 
 ## 1. Abrir
 

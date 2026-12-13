@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, openSync } from 'node:fs';
 import { join } from 'node:path';
 import { HOME, PORT, canon, idOf, load, register, registry } from './store.mjs';
@@ -12,6 +12,7 @@ const USAGE = `review.mjs — revisar un video con marcas y notas
   notes <video> [--all|--drafts]  imprime las notas pendientes
   resolve <video> <n> "qué cambió"
   ask <video> <n> "pregunta"
+  check                          revisa que estén Node 18+, ffmpeg y ffprobe
   list | stop`;
 
 const [cmd, ...rest] = process.argv.slice(2);
@@ -20,6 +21,20 @@ for (let i = 0; i < rest.length; i++) {
   if (!rest[i].startsWith('--')) pos.push(rest[i]);
   else if (['--all', '--drafts'].includes(rest[i])) opt[rest[i].slice(2)] = true;
   else opt[rest[i].slice(2)] = rest[++i];
+}
+// What the machine needs. `open` refuses to start without it, so the agent can tell the user exactly what to install.
+const FFMPEG = 'macOS: brew install ffmpeg · Ubuntu/Debian: sudo apt install ffmpeg · Windows: winget install Gyan.FFmpeg';
+function needs() {
+  const has = (bin) => spawnSync(bin, ['-version'], { stdio: 'ignore' }).status === 0, major = +process.versions.node.split('.')[0];
+  return [
+    { what: `Node 18 o más nuevo (tenés ${process.versions.node})`, ok: major >= 18, fix: 'Instalá Node LTS desde https://nodejs.org (o brew install node)' },
+    { what: 'ffprobe (lee el video)', ok: has('ffprobe'), fix: `Viene con ffmpeg. ${FFMPEG}` },
+    { what: 'ffmpeg (capturas y videos que el navegador no reproduce)', ok: has('ffmpeg'), fix: FFMPEG },
+  ];
+}
+function ready() {
+  const miss = needs().filter((x) => !x.ok);
+  if (miss.length) throw new Error(`Falta instalar algo para usar video-review:\n${miss.map((x) => `- ${x.what}\n  ${x.fix}`).join('\n')}\nDespués de instalarlo, volvé a correr el comando.`);
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const health = async () => { try { return await (await fetch(`${URL_}/health`, { signal: AbortSignal.timeout(1500) })).json(); } catch { return null; } };
@@ -49,6 +64,7 @@ const print = async (id, q) => console.log(await (await fetch(`${URL_}/api/${id}
 const commands = {
   async open() {
     if (!pos[0]) throw new Error('Falta el video.\n\n' + USAGE);
+    ready();
     const { r, isNew, rerendered } = register(pos[0], opt);
     await up();
     console.log(`${URL_}/v/${r.id}`);
@@ -62,6 +78,11 @@ const commands = {
   async notes() { const id = known(pos[0]); await up(); await print(id, opt.all ? 'all=1' : opt.drafts ? 'drafts=1' : 'take=1'); },
   async resolve() { const id = known(pos[0]); await up(); await post(`/api/${id}/resolve`, { n: pos[1], text: pos[2] }); console.log(`#${pos[1]} hecha`); },
   async ask() { const id = known(pos[0]); await up(); await post(`/api/${id}/ask`, { n: pos[1], text: pos[2] }); console.log(`#${pos[1]} pregunta enviada`); },
+  async check() {
+    const all = needs(); for (const x of all) console.log(`${x.ok ? 'OK   ' : 'FALTA'}  ${x.what}${x.ok ? '' : `\n       ${x.fix}`}`);
+    const h = await health(); console.log(h && h.app !== 'video-review' ? `FALTA  el puerto ${PORT} libre (lo usa otro programa: usá VIDEO_REVIEW_PORT=4796)` : `OK     puerto ${PORT}`);
+    if (all.some((x) => !x.ok)) process.exit(1);
+  },
   async list() { for (const [id, v] of Object.entries(registry())) { const r = load(id); if (r) console.log(`${URL_}/v/${id}  ${r.notes.filter((n) => ['draft', 'sent', 'read', 'question'].includes(n.status)).length} abiertas  ${v}`); } },
   async stop() { if ((await health())?.app === 'video-review') await post('/stop'); console.log('Detenido'); },
 };

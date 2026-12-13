@@ -18,9 +18,27 @@
 
 Todo corre en tu máquina. No se sube nada.
 
-## Instalar
+## Requisitos / Requirements
 
-Necesitás [Claude Code](https://claude.com/claude-code), Node 18+ y `ffprobe` (viene con ffmpeg: `brew install ffmpeg`).
+| | |
+| --- | --- |
+| Agente / Agent | [Claude Code](https://claude.com/claude-code) (o cualquier agente que lea skills / any agent that reads `SKILL.md` skills) |
+| Node | 18 o más nuevo / 18+ |
+| ffmpeg + ffprobe | macOS `brew install ffmpeg` · Ubuntu/Debian `sudo apt install ffmpeg` · Windows `winget install Gyan.FFmpeg` |
+| Navegador / Browser | cualquiera / any (abre `localhost:4795`) |
+| Sistema / OS | macOS ✔ · Linux debería andar / should work · Windows sin probar / untested |
+
+Sin `npm install`, sin cuentas, sin claves. Todo corre en tu máquina. / No dependencies, accounts or API keys; everything runs locally.
+
+Para revisar que esté todo / To check your setup:
+
+```bash
+node ~/.claude/skills/video-review/scripts/review.mjs check
+```
+
+El agente corre este chequeo solo la primera vez y te dice qué falta instalar. / The agent runs this check itself and tells you what's missing.
+
+## Instalar / Install
 
 ```bash
 npx skills add mavsy11/video-review -g
