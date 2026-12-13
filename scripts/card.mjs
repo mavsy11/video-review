@@ -1,10 +1,11 @@
 // One picture per note with everything the agent must see: the whole frame with the mark, the marked
 // area enlarged, and the moments around it.
-import { existsSync } from 'node:fs';
+import { existsSync, renameSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 
-export const cardName = (n) => `ficha-${String(n.n).padStart(2, '0')}.png`;
+export const cardName = (n) => `card-${String(n.n).padStart(2, '0')}.png`;
+export const legacyCard = (n) => `ficha-${String(n.n).padStart(2, '0')}.png`; // name used before 2026-12-13
 
 function args(r, n, dir) {
   const out = join(dir, cardName(n)), shot = n.shot && join(dir, n.shot);
@@ -41,7 +42,8 @@ function args(r, n, dir) {
 export function startCard(r, n, dir) { const a = args(r, n, dir); if (a) spawn('ffmpeg', a, { stdio: 'ignore' }).on('error', () => {}); }
 // …and here for whatever is missing.
 export function ensureCard(r, n, dir) {
-  const p = join(dir, cardName(n));
+  const p = join(dir, cardName(n)), old = join(dir, legacyCard(n));
+  if (!existsSync(p) && existsSync(old)) renameSync(old, p);
   if (existsSync(p)) return p;
   const a = args(r, n, dir);
   return a && spawnSync('ffmpeg', a, { timeout: 20000 }).status === 0 && existsSync(p) ? p : null;

@@ -2,23 +2,23 @@
 
 <h1 align="center">video-review</h1>
 
-<p align="center">Una skill para Claude Code: marcás el video como si fuera una captura de pantalla, dejás notas en el momento exacto y Claude hace los cambios.</p>
+<p align="center">A Claude Code skill: mark up a video like a screenshot, leave notes at the exact moment, and Claude makes the changes.</p>
 
 ---
 
-## Qué hace
+## What it does
 
-- Abre cualquier video en un reproductor local (`localhost:4795`).
-- Dibujás encima con lápiz, círculo, flecha o recuadro: el video se pausa solo y escribís qué cambiar.
-- O escribís (o dictás con Hex / Wispr Flow) en la caja de abajo, sin marcar nada: "hacé un zoom in en esta toma".
-- Pegás imágenes de referencia con ⌘V.
-- Apretás **Copiar notas** y las pegás en el chat, debajo de lo que quieras decirle a Claude.
-- Claude lee cada nota con su segundo, el cuadro exacto, la captura con tu marca y qué hay debajo de la marca, y edita.
-- Te responde dentro del reproductor: nota hecha o una pregunta.
+- Opens any video in a local player (`localhost:4795`).
+- Draw on it with a pen, circle, arrow or box: the video pauses and you type what to change.
+- Or type (or dictate with Hex / Wispr Flow) in the box under the video, without marking anything: "zoom in on this shot".
+- Paste reference images with ⌘V.
+- Press **Copy notes** and paste them into the chat, under whatever else you want to tell Claude.
+- Claude reads each note with its second, the exact frame, the screenshot with your mark and what sits under the mark, then edits.
+- It answers inside the player: note done, or a question.
 
-Todo corre en tu máquina. No se sube nada.
+Everything runs on your machine. Nothing is uploaded.
 
-## Requisitos / Requirements
+## Requirements
 
 | | |
 | --- | --- |
@@ -28,44 +28,44 @@ Todo corre en tu máquina. No se sube nada.
 | Browser | any (opens `localhost:4795`) |
 | OS | macOS ✔ · Linux should work · Windows untested |
 
-Sin `npm install`, sin cuentas, sin claves. Todo corre en tu máquina. / No dependencies, accounts or API keys; everything runs locally.
+No dependencies, accounts or API keys.
 
-Para revisar que esté todo / To check your setup:
+To check your setup:
 
 ```bash
 node ~/.claude/skills/video-review/scripts/review.mjs check
 ```
 
-El agente corre este chequeo solo la primera vez y te dice qué falta instalar. / The agent runs this check itself and tells you what's missing.
+The agent runs this check itself the first time and tells you what is missing.
 
-## Instalar / Install
+## Install
 
 ```bash
 npx skills add mavsy11/video-review -g
 ```
 
-O a mano:
+Or by hand:
 
 ```bash
 git clone https://github.com/mavsy11/video-review ~/.claude/skills/video-review
 ```
 
-## Usar
+## Use
 
-Pedíselo a Claude: *"quiero marcar este video"*, *"revisemos el render"*, *"leé mis notas del video"*.
+Ask your agent: *"let me mark up this video"*, *"let's review the render"*, *"read my video notes"*.
 
-| Tecla | Qué hace |
+| Key | Action |
 | --- | --- |
-| arrastrar sobre el video | marcar (se pausa solo) |
-| Enter | guardar la nota |
-| Espacio | play / pausa |
-| ← → | 2 s (con Shift, 10 s) |
-| `,` `.` | cuadro a cuadro |
-| P C F R | lápiz, círculo, flecha, recuadro |
-| N | ir a la caja de notas |
+| drag over the video | mark (it pauses) |
+| Enter | save the note |
+| Space | play / pause |
+| ← → | 2 s (with Shift, 10 s) |
+| `,` `.` | frame by frame |
+| P C A B | pen, circle, arrow, box |
+| N | jump to the note box |
 
-Las notas se guardan en `<video>.review/`, al lado del video. Se borran de a una con el tachito o todas las hechas con **Limpiar**.
+Notes are saved in `<video>.review/`, next to the video. Delete them one by one with the trash icon, or all done notes at once with **Clear**.
 
-## Licencia
+## License
 
 MIT

@@ -23,6 +23,7 @@ function autodetectEdl(video) {
 
 const bare = (s) => s.replace(/\[[^\]]*\]/g, ' ').replace(/\s+/g, ' ').trim();
 
+// finance-studio projects keep each video's script at finance-channel/videos/<video>/guion.md
 function findScript(edlPath, lines) {
   const probe = lines.slice(0, 3).map((l) => bare(l.text));
   for (let d = dirname(edlPath), i = 0; i < 6; d = dirname(d), i++) {
@@ -86,9 +87,9 @@ function fromEdl(edlPath, video, scriptPath) {
   if (script) {
     const blocks = shotsOf(script);
     if (blocks.length === scenes.length) scenes.forEach((s, i) => { s.src = blocks[i]; });
-    else warnings.push(`El guion tiene ${blocks.length} planos y el video ${scenes.length}: no pude atar cada plano a su renglón.`);
+    else warnings.push(`The script has ${blocks.length} shots and the video ${scenes.length}: could not tie each shot to its script line.`);
   }
-  if (statSync(edlPath).mtimeMs > statSync(video).mtimeMs + 1000) warnings.push('edl.json cambió después de renderizar este video: los tiempos de escena pueden no coincidir. Confirmá con la captura.');
+  if (statSync(edlPath).mtimeMs > statSync(video).mtimeMs + 1000) warnings.push('edl.json changed after this video was rendered: scene times may be off. Check against the screenshot.');
   return { v: 2, kind: 'finance-studio', canvas: [1920, 1080], scenes, lines, files: { edl: edlPath, timings: tp, script }, warnings };
 }
 
@@ -98,6 +99,6 @@ export function buildMap(video, { edl, script, map } = {}) {
   const e = edl ? resolve(edl) : autodetectEdl(video);
   if (!e) return null;
   try { return fromEdl(e, video, script && resolve(script)); } catch (err) {
-    return { kind: 'none', canvas: null, scenes: [], lines: [], files: {}, warnings: [`No pude leer ${e}: ${err.message}`] };
+    return { kind: 'none', canvas: null, scenes: [], lines: [], files: {}, warnings: [`Could not read ${e}: ${err.message}`] };
   }
 }

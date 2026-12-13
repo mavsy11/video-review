@@ -18,7 +18,7 @@ const ping = (id) => { for (const s of streams.get(id) ?? []) s.write('data: x\n
 const commit = (r) => { save(r); ping(r.id); };
 const body = (req) => new Promise((ok, no) => {
   let n = 0; const c = [];
-  req.on('data', (d) => { if ((n += d.length) > 40e6) { no(new Error('demasiado grande')); req.destroy(); } else c.push(d); });
+  req.on('data', (d) => { if ((n += d.length) > 40e6) { no(new Error('too large')); req.destroy(); } else c.push(d); });
   req.on('end', () => { try { ok(c.length ? JSON.parse(Buffer.concat(c)) : {}); } catch (e) { no(e); } });
   req.on('error', no);
 });
@@ -49,13 +49,13 @@ const png = (d) => (typeof d === 'string' && d.startsWith('data:image/png;base64
 function shots(r, n, b) {
   const dir = dirOf(r.video);
   mkdirSync(dir, { recursive: true });
-  const clean = png(b.clean), shot = png(b.shot), base = `nota-${String(n.n).padStart(2, '0')}`;
-  if (clean) writeFileSync(join(dir, (n.clean = `${base}-limpia.png`)), clean);
+  const clean = png(b.clean), shot = png(b.shot), base = `note-${String(n.n).padStart(2, '0')}`;
+  if (clean) writeFileSync(join(dir, (n.clean = `${base}-clean.png`)), clean);
   if (shot) writeFileSync(join(dir, (n.shot = `${base}.png`)), shot); else if (clean) n.shot = n.clean;
 }
 
 const pictures = (n, list) => (Array.isArray(list) ? list : []).slice(0, 8).map(png).filter(Boolean).map((b, i) => {
-  const f = `nota-${String(n.n).padStart(2, '0')}-img-${Date.now().toString(36)}${i}.png`;
+  const f = `note-${String(n.n).padStart(2, '0')}-img-${Date.now().toString(36)}${i}.png`;
   return { f, b };
 });
 function attach(r, n, to, list) {
@@ -66,7 +66,7 @@ function attach(r, n, to, list) {
   to.images = [...(to.images ?? []), ...pics.map((p) => p.f)];
 }
 
-// "Limpiar" gives a few seconds to undo, then everything is deleted for good.
+// "Clear" gives a few seconds to undo, then everything is deleted for good.
 const UNDO = 15000;
 function purge(id) {
   const r = load(id), gone = r?.notes.filter((n) => n.status === 'ok' && Date.now() - (n.clearedAt ?? 0) >= UNDO) ?? [];
@@ -112,7 +112,7 @@ function move(r, b, from, to) {
 }
 function agent(r, b, status) {
   const n = r.notes.find((x) => x.n === +b.n);
-  if (!n) throw new Error(`No existe la nota #${b.n}`);
+  if (!n) throw new Error(`Note #${b.n} does not exist`);
   n.status = status;
   if (b.text) n.thread.push({ who: 'claude', text: String(b.text) });
   return n;
@@ -132,19 +132,19 @@ createServer(async (req, res) => {
 
     if (!p.length) {
       const items = Object.entries(registry()).filter(([, v]) => existsSync(v)).map(([id, v]) => `<li><a href="/v/${id}">${basename(v).replace(/[<&]/g, '')}</a><small>${dirname(v).replace(/[<&]/g, '')}</small></li>`).join('');
-      return send(res, 200, `<!doctype html><meta charset=utf-8><title>Videos</title><style>body{font:15px system-ui;background:#141416;color:#eee;padding:40px}a{color:#fff}small{display:block;color:#888;margin:2px 0 16px}ul{list-style:none;padding:0}</style><h1>Videos en revisión</h1><ul>${items || 'Todavía no hay ninguno.'}</ul>`, 'text/html');
+      return send(res, 200, `<!doctype html><meta charset=utf-8><title>Videos</title><style>body{font:15px system-ui;background:#141416;color:#eee;padding:40px}a{color:#fff}small{display:block;color:#888;margin:2px 0 16px}ul{list-style:none;padding:0}</style><h1>Videos in review</h1><ul>${items || 'None yet.'}</ul>`, 'text/html');
     }
     if (p[0] === 'health') return send(res, 200, { app: 'video-review', version: VERSION, pid: process.pid });
     if (p[0] === 'stop' && req.method === 'POST') { send(res, 200, { ok: true }); return setTimeout(() => process.exit(0), 50); }
 
     const id = p[1], r = id && load(id);
-    if (!r) return send(res, 404, { error: 'No encuentro ese video.' });
+    if (!r) return send(res, 404, { error: 'Video not found.' });
     if (p[0] === 'v') return send(res, 200, page(), 'text/html');
-    if (p[0] === 'media') return existsSync(r.play) ? media(req, res, r.play) : send(res, 404, { error: 'El archivo de video ya no está.' });
+    if (p[0] === 'media') return existsSync(r.play) ? media(req, res, r.play) : send(res, 404, { error: 'The video file is gone.' });
     if (p[0] === 'shot') { const f = join(dirOf(r.video), basename(decodeURIComponent(p[2] ?? ''))); return f.endsWith('.png') && existsSync(f) ? media(req, res, f) : send(res, 404, {}); }
     if (p[0] === 'events') {
       res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store' });
-      res.write(': hola\n\n');
+      res.write(': hello\n\n');
       const set = streams.get(id) ?? streams.set(id, new Set()).get(id);
       set.add(res);
       const beat = setInterval(() => res.write(': \n\n'), 20000);
@@ -163,7 +163,7 @@ createServer(async (req, res) => {
     const b = await body(req);
     const fresh = load(id), note = num && fresh.notes.find((n) => n.n === +num); // re-read after the await: no lost writes
     const fn = routes[`${req.method} ${num ? 'note' : what}`];
-    if (!fn || (num && !note)) return send(res, 404, { error: 'No existe.' });
+    if (!fn || (num && !note)) return send(res, 404, { error: 'Not found.' });
     const out = fn(fresh, b, note);
     commit(fresh);
     return send(res, 200, out);

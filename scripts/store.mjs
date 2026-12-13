@@ -5,7 +5,7 @@ import { basename, dirname, extname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { at, buildMap, lineAt } from './maps.mjs';
 import { elementsAt, readShape } from './mark.mjs';
-import { cardName, ensureCard } from './card.mjs';
+import { cardName, ensureCard, legacyCard } from './card.mjs';
 
 export const PORT = +(process.env.VIDEO_REVIEW_PORT ?? 4795);
 export const HOME = process.env.VIDEO_REVIEW_HOME ?? join(homedir(), '.video-review');
@@ -28,9 +28,9 @@ export const save = (r) => write(join(dirOf(r.video), 'notes.json'), r);
 
 function probe(video) {
   const p = spawnSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=codec_name,pix_fmt,width,height,r_frame_rate:format=duration', '-of', 'json', video], { encoding: 'utf8' });
-  if (p.status !== 0) throw new Error(`ffprobe no pudo leer el video: ${p.stderr || p.error?.message}`);
+  if (p.status !== 0) throw new Error(`ffprobe could not read the video: ${p.stderr || p.error?.message}`);
   const j = JSON.parse(p.stdout), s = j.streams?.[0];
-  if (!s) throw new Error('El archivo no tiene pista de video.');
+  if (!s) throw new Error('The file has no video track.');
   const [a, b] = s.r_frame_rate.split('/').map(Number);
   return { width: s.width, height: s.height, fps: a / (b || 1), duration: +j.format.duration, codec: s.codec_name, pix: s.pix_fmt };
 }
@@ -42,7 +42,7 @@ function playable(video, info) {
   if (existsSync(out) && statSync(out).mtimeMs > statSync(video).mtimeMs) return out;
   mkdirSync(dirOf(video), { recursive: true });
   const p = spawnSync('ffmpeg', ['-y', '-v', 'error', '-i', video, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-preset', 'veryfast', '-crf', '20', '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-c:a', 'aac', '-movflags', '+faststart', out], { encoding: 'utf8' });
-  if (p.status !== 0) throw new Error(`ffmpeg no pudo convertir el video: ${p.stderr}`);
+  if (p.status !== 0) throw new Error(`ffmpeg could not convert the video: ${p.stderr}`);
   return out;
 }
 
@@ -80,12 +80,12 @@ function retime(n, oldMap, r) {
 
 function carry(r, oldVideo) {
   const old = load(idOf(oldVideo));
-  if (!old) throw new Error(`No hay notas de ${oldVideo}`);
+  if (!old) throw new Error(`No notes for ${oldVideo}`);
   if (old.id === r.id) return;
   for (const o of old.notes) {
     const key = `${old.id}#${o.n}`;
     if (o.status === 'ok' || r.notes.some((x) => x.origin === key)) continue;
-    // Same number in every version: "la 7" is always the 7.
+    // Same number in every version: "note 7" is always note 7.
     const n = { ...structuredClone(o), origin: key, n: r.notes.some((x) => x.n === o.n) ? Math.max(r.next, old.next) : o.n };
     r.next = Math.max(r.next, old.next, n.n + 1);
     const bring = (f) => {
@@ -104,7 +104,7 @@ function carry(r, oldVideo) {
 }
 
 // Every picture file a note owns.
-export const filesOf = (n) => [...new Set([cardName(n), n.shot, n.clean, ...[n, ...(n.thread ?? [])].flatMap((m) => m.images ?? [])].filter(Boolean))];
+export const filesOf = (n) => [...new Set([cardName(n), legacyCard(n), n.shot, n.clean, ...[n, ...(n.thread ?? [])].flatMap((m) => m.images ?? [])].filter(Boolean))];
 
 // Deletes notes for good: pictures too, and the same note in the older versions it came from.
 export function drop(r, notes) {
@@ -134,47 +134,47 @@ export function locate(n, r) {
 
 export const clock = (t) => { const d = Math.round(t * 10); return `${Math.floor(d / 600)}:${String(Math.floor((d % 600) / 10)).padStart(2, '0')}.${d % 10}`; };
 
-const STATUS = { ok: 'limpiada', draft: 'sin copiar', sent: 'pendiente', read: 'pendiente', question: 'esperando respuesta del usuario', done: 'hecha' };
+const STATUS = { ok: 'cleared', draft: 'not copied yet', sent: 'pending', read: 'pending', question: 'waiting for the user to answer', done: 'done' };
 
 // “… it moves when ▲the prime rate moves.” with ▲ where the video was stopped.
 function spoken(l, t) {
   if (!l) return null;
-  if (t > l.end + 0.3) return `silencio, recién dijo “${l.text}”`;
+  if (t > l.end + 0.3) return `silence, just said “${l.text}”`;
   if (!l.words?.length) return `“${l.text}”`;
   const i = Math.max(0, l.words.findLastIndex((w) => w[1] <= t + 1e-3));
   return `“${l.words.map((w, k) => (k === i ? `▲${w[0]}` : w[0])).join(' ')}”`;
 }
-const brief = (x) => `${x.id}${x.src ? ` (guion ${x.src.line})` : ''}`;
+const brief = (x) => `${x.id}${x.src ? ` (script line ${x.src.line})` : ''}`;
 
 export function markdown(r, notes) {
   const dir = dirOf(r.video), o = [], scenes = r.map?.scenes ?? [], script = r.map?.files?.script;
-  o.push(`# ${notes.length} ${notes.length === 1 ? 'nota' : 'notas'} · ${basename(r.video)}`, '', `Video: ${r.video} (${clock(r.info.duration)}, ${+r.info.fps.toFixed(3)} fps)`, `Imágenes: ${dir}/`);
-  if (script) o.push(`Guion: ${script}`);
-  if (r.map?.files?.edl) o.push(`Edición: ${r.map.files.edl} (se regenera, no se edita)`);
-  for (const w of r.map?.warnings ?? []) o.push(`AVISO: ${w}`);
-  if (!notes.length) { o.push('', 'No hay notas pendientes.'); return o.join('\n') + '\n'; }
-  o.push('', 'Leé la FICHA de cada nota con Read, de a una y a tamaño completo, antes de editar. Arriba: el cuadro exacto con la marca, y a la derecha la zona marcada ampliada (salvo que sea casi todo el cuadro). Abajo: 1 s antes, ese cuadro (borde rojo) y 1 s después.', 'Los renglones "Marcó" y "Dice" son cálculos aproximados (▲ = palabra donde frenó el video). Si no coinciden con la ficha, manda la ficha.');
+  o.push(`# ${notes.length} ${notes.length === 1 ? 'note' : 'notes'} · ${basename(r.video)}`, '', `Video: ${r.video} (${clock(r.info.duration)}, ${+r.info.fps.toFixed(3)} fps)`, `Images: ${dir}/`);
+  if (script) o.push(`Script: ${script}`);
+  if (r.map?.files?.edl) o.push(`Edit list: ${r.map.files.edl} (generated, do not edit by hand)`);
+  for (const w of r.map?.warnings ?? []) o.push(`WARNING: ${w}`);
+  if (!notes.length) { o.push('', 'No pending notes.'); return o.join('\n') + '\n'; }
+  o.push('', 'Read each note\'s CARD with Read, one at a time and at full size, before editing. Top: the exact frame with the mark, and on the right the marked area enlarged (unless it covers almost the whole frame). Bottom: 1 s before, that frame (red border) and 1 s after.', 'The "Marked" and "Says" lines are approximate (▲ = the word where the video stopped). If they disagree with the card, the card wins.');
   for (const n of notes) {
     const i = scenes.findIndex((x) => x.id === n.scene?.id), sc = n.scene;
-    o.push('', `## Nota ${n.n} · ${clock(n.t)} (cuadro ${n.frame})${['sent', 'read'].includes(n.status) ? '' : ` · ${STATUS[n.status]}`}`, ...(n.text ? n.text.split('\n').map((l) => `> ${l}`) : [`> (sin texto: sólo ${n.images?.length ? 'imagen' : 'la marca'})`]));
-    for (const m of n.thread ?? []) o.push(`> ${m.who === 'user' ? 'Usuario' : 'Claude'}: ${m.text.replace(/\n/g, ' ') || '(sólo imagen)'}`);
-    for (const m of [n, ...(n.thread ?? [])]) for (const f of m.images ?? []) o.push(`Imagen que pegó el usuario (mirala): ${f}`);
+    o.push('', `## Note ${n.n} · ${clock(n.t)} (frame ${n.frame})${['sent', 'read'].includes(n.status) ? '' : ` · ${STATUS[n.status]}`}`, ...(n.text ? n.text.split('\n').map((l) => `> ${l}`) : [`> (no text: only ${n.images?.length ? 'an image' : 'the mark'})`]));
+    for (const m of n.thread ?? []) o.push(`> ${m.who === 'user' ? 'User' : 'Claude'}: ${m.text.replace(/\n/g, ' ') || '(image only)'}`);
+    for (const m of [n, ...(n.thread ?? [])]) for (const f of m.images ?? []) o.push(`Image the user pasted (look at it): ${f}`);
     const card = ensureCard(r, n, dir);
-    if (card) o.push(`FICHA: ${basename(card)}${n.origin ? ' (de la versión anterior, donde hizo la marca)' : ''}`);
-    else if (n.shot) o.push(`Captura: ${n.shot}`);
-    if (n.scope === 'video') o.push('Alcance que eligió: TODO el video');
-    else if (n.scope === 'scene') o.push('Alcance que eligió: toda la escena');
-    if (n.marks?.length) o.push(`Marcó: ${n.marks.join(' + ')}`);
-    if (n.marks?.length && n.onScreen?.length) { const rest = n.onScreen.filter((x) => !n.marks.some((m) => m.includes(x))); if (rest.length) o.push(`También en pantalla, sin marcar: ${rest.join(', ')}`); }
-    const say = spoken(n.line, n.t); if (say) o.push(`Dice: ${say}`);
+    if (card) o.push(`CARD: ${basename(card)}${n.origin ? ' (from the previous version, where the mark was made)' : ''}`);
+    else if (n.shot) o.push(`Screenshot: ${n.shot}`);
+    if (n.scope === 'video') o.push('Scope chosen: the WHOLE video');
+    else if (n.scope === 'scene') o.push('Scope chosen: the whole scene');
+    if (n.marks?.length) o.push(`Marked: ${n.marks.join(' + ')}`);
+    if (n.marks?.length && n.onScreen?.length) { const rest = n.onScreen.filter((x) => !n.marks.some((m) => m.includes(x))); if (rest.length) o.push(`Also on screen, not marked: ${rest.join(', ')}`); }
+    const say = spoken(n.line, n.t); if (say) o.push(`Says: ${say}`);
     if (!sc) continue;
     const into = n.t - sc.start, left = sc.end == null ? Infinity : sc.end - n.t, prev = scenes[i - 1], next = scenes[i + 1];
-    o.push(`Plano: ${sc.id}${sc.type ? ` (${sc.type})` : ''}, de ${clock(sc.start)} a ${sc.end == null ? 'final' : clock(sc.end)}; frenó a ${into.toFixed(1)} s de empezar${left < Infinity ? `, faltando ${left.toFixed(1)} s para el corte` : ''}`);
-    if (i >= 0 && left < 0.5 && next) o.push(`OJO: casi en el corte; el plano siguiente es ${brief(next)}. Confirmá con la ficha de cuál habla.`);
-    else if (i > 0 && into < 0.35) o.push(`OJO: recién empezado; el plano anterior es ${brief(prev)}. Confirmá con la ficha de cuál habla.`);
-    if (sc.src) { o.push(`Lo dibujan estos renglones del guion (desde el ${sc.src.line}):`, ...sc.src.text.map((l) => `    ${l}`)); }
-    else if (sc.ref) o.push(`Fuente: ${sc.ref}`);
-    if (n.line?.ref) o.push(`Renglón de la voz: ${n.line.ref.split(':').at(-1)}`);
+    o.push(`Shot: ${sc.id}${sc.type ? ` (${sc.type})` : ''}, from ${clock(sc.start)} to ${sc.end == null ? 'the end' : clock(sc.end)}; stopped ${into.toFixed(1)} s in${left < Infinity ? `, ${left.toFixed(1)} s before the cut` : ''}`);
+    if (i >= 0 && left < 0.5 && next) o.push(`CAREFUL: right at the cut; the next shot is ${brief(next)}. Check the card to see which one the note means.`);
+    else if (i > 0 && into < 0.35) o.push(`CAREFUL: the shot just started; the previous shot is ${brief(prev)}. Check the card to see which one the note means.`);
+    if (sc.src) { o.push(`Drawn by these script lines (from line ${sc.src.line}):`, ...sc.src.text.map((l) => `    ${l}`)); }
+    else if (sc.ref) o.push(`Source: ${sc.ref}`);
+    if (n.line?.ref) o.push(`Voice line: ${n.line.ref.split(':').at(-1)}`);
   }
   return o.join('\n') + '\n';
 }

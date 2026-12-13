@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Revisión de video</title>
+<title>Video review</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cg%20stroke%3D%22%23b9824a%22%20stroke-width%3D%224.5%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M17%205v31M47%205v31M9%2030h46M18%2041l28%2019M46%2041%2018%2060M11%2060h13M40%2060h13%22/%3E%3C/g%3E%3Crect%20x%3D%2213%22%20y%3D%228%22%20width%3D%2238%22%20height%3D%2213%22%20rx%3D%222.5%22%20fill%3D%22%23d97757%22/%3E%3Crect%20x%3D%2214%22%20y%3D%2235%22%20width%3D%2236%22%20height%3D%227%22%20rx%3D%222%22%20fill%3D%22%23d97757%22/%3E%3Cpath%20d%3D%22M20%2014.5h24%22%20stroke%3D%22%231f1e1d%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.55%22/%3E%3C/svg%3E">
 <style>
 :root{color-scheme:dark;--bg:#262624;--side:#1f1e1d;--raise:#30302e;--over:#3b3a37;--line:#ffffff14;--ink:#faf9f5;--dim:#a6a39b;--ask:#dfa94c;--acc:#d97757;--acc2:#c96442}
@@ -122,25 +122,25 @@ textarea{width:100%;resize:none;background:#0000;color:var(--ink);border:0;font:
 </head>
 <body>
 <div id="app">
-  <main id="stage"><canvas id="amb" aria-hidden="true"></canvas><div id="frame"><video id="v" playsinline preload="auto"></video><svg id="ink" aria-label="Zona para marcar"></svg></div><div id="hint" hidden>Arrastrá sobre el video para marcar algo</div>
-    <form id="pop"><textarea id="txt" aria-label="Nota" placeholder="¿Qué cambiamos acá? Podés pegar una imagen"></textarea><div id="tray"></div>
-      <div class="row"><select id="scope" aria-label="A qué se refiere"></select><button type="button" id="undo" title="Deshacer el último trazo (⌘Z)" aria-label="Deshacer"></button><button type="button" id="cancel">Cancelar</button><button class="main" id="add">Guardar</button></div></form></main>
+  <main id="stage"><canvas id="amb" aria-hidden="true"></canvas><div id="frame"><video id="v" playsinline preload="auto"></video><svg id="ink" aria-label="Drawing area"></svg></div><div id="hint" hidden>Drag over the video to mark something</div>
+    <form id="pop"><textarea id="txt" aria-label="Note" placeholder="What should change here? You can paste an image"></textarea><div id="tray"></div>
+      <div class="row"><select id="scope" aria-label="What it refers to"></select><button type="button" id="undo" title="Undo the last stroke (⌘Z)" aria-label="Undo"></button><button type="button" id="cancel">Cancel</button><button class="main" id="add">Save</button></div></form></main>
   <section id="bar">
-    <div class="seek" id="seek" tabindex="0" role="slider" aria-label="Posición en el video" aria-valuemin="0"><div class="rail"><div class="fill" id="fill"></div></div><div id="cuts"></div><div id="pins"></div><div class="knob" id="knob"></div><div class="tip" id="tip"></div></div>
+    <div class="seek" id="seek" tabindex="0" role="slider" aria-label="Position in the video" aria-valuemin="0"><div class="rail"><div class="fill" id="fill"></div></div><div id="cuts"></div><div id="pins"></div><div class="knob" id="knob"></div><div class="tip" id="tip"></div></div>
     <div class="row">
       <button id="play" aria-label="Reproducir o pausar"></button><span id="time"></span>
-      <button id="mute" title="Silenciar (M)" aria-label="Silenciar"></button><button id="rate" title="Velocidad">1×</button>
+      <button id="mute" title="Mute (M)" aria-label="Mute"></button><button id="rate" title="Speed">1×</button>
       <div id="say"></div>
-      <div id="tools" role="group" aria-label="Herramientas"></div>
+      <div id="tools" role="group" aria-label="Tools"></div>
       <div id="colors" role="group" aria-label="Color"></div>
     </div>
   </section>
-  <section id="quickbar"><form id="quick" autocomplete="off"><div id="qtray"></div><textarea id="qtxt" rows="1" aria-label="Nota para este momento" placeholder="Escribí o dictá una nota para este momento… ej.: «hacé un zoom in en esta toma»"></textarea>
-    <div class="qrow"><select id="qscope" aria-label="A qué se refiere"></select><span id="qat"></span><button type="button" id="mic" title="Dictar con Hex o Wispr Flow" aria-label="Dictar"></button><button id="qsend" aria-label="Guardar nota (Enter)" title="Guardar nota (Enter)"></button></div></form></section>
+  <section id="quickbar"><form id="quick" autocomplete="off"><div id="qtray"></div><textarea id="qtxt" rows="1" aria-label="Note for this moment" placeholder="Type or dictate a note for this moment… e.g. “zoom in on this shot”"></textarea>
+    <div class="qrow"><select id="qscope" aria-label="What it refers to"></select><span id="qat"></span><button type="button" id="mic" title="Dictate with Hex or Wispr Flow" aria-label="Dictate"></button><button id="qsend" aria-label="Save note (Enter)" title="Save note (Enter)"></button></div></form></section>
   <aside id="side"><header><h1 id="name"></h1><div id="live"></div></header><div id="list"></div>
-    <footer id="foot"><div id="toast" role="status" hidden></div><button class="main" id="send" hidden>Copiar notas</button><div id="said" role="status"></div></footer></aside>
+    <footer id="foot"><div id="toast" role="status" hidden></div><button class="main" id="send" hidden>Copy notes</button><div id="said" role="status"></div></footer></aside>
 </div>
-<dialog id="zoom"><img id="zoomed" alt="Imagen de la nota"></dialog>
+<dialog id="zoom"><img id="zoomed" alt="Note image"></dialog>
 <script>
 const $ = (s) => document.getElementById(s), id = location.pathname.split('/')[2], v = $('v'), ink = $('ink'), NS = 'http://www.w3.org/2000/svg';
 const I = { play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor"/>', pause: '<path d="M8 5v14M16 5v14" stroke-width="4"/>', vol: '<path d="M4 9.5v5h4l5 4.5V5L8 9.5zM17 9a4 4 0 0 1 0 6"/>', mute: '<path d="M4 9.5v5h4l5 4.5V5L8 9.5zM17 9.5l4 5m0-5-4 5"/>', note: '<path d="M4 5.5h16v10.5H11l-4 3.5V16H4z"/>', undo: '<path d="M8 5 4 9l4 4M4 9h10a6 6 0 0 1 0 12h-3"/>', pen: '<path d="M4 18c3-9 6-12 8-10s-4 7-1 8 5-4 9-5"/>', circle: '<ellipse cx="12" cy="12" rx="9" ry="7"/>', arrow: '<path d="M5 19 19 5M10 5h9v9"/>', rect: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>', trash: '<path d="M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7"/>', up: '<path d="M12 19V5M6 11l6-6 6 6" stroke-width="2.2"/>' };
@@ -238,7 +238,7 @@ function compose() {
   $('pop').style.display = 'block';
   if (!$('scope').options.length || draft.fresh !== true) {
     draft.fresh = true;
-    $('scope').innerHTML = `<option value="moment">Este momento</option>${sceneAt(now()) ? '<option value="scene">Toda la escena</option>' : ''}<option value="video">Todo el video</option>`;
+    $('scope').innerHTML = `<option value="moment">This moment</option>${sceneAt(now()) ? '<option value="scene">Whole scene</option>' : ''}<option value="video">Whole video</option>`;
   }
   place(); paint(); $('txt').focus();
 }
@@ -259,7 +259,7 @@ async function store() {
   busy = true; $('add').disabled = true;
   await draft.tray.ready();
   try { await api('/notes', 'POST', { images: draft.tray.fresh(), t: now(), scope: $('scope').value, text, shapes: draft.shapes, ...grab(draft.shapes) }); say(''); close(); await refresh(); }
-  catch (e) { say('No se guardó: ' + e.message); }
+  catch (e) { say('Not saved: ' + e.message); }
   busy = false; $('add').disabled = false;
 }
 $('pop').onsubmit = (e) => { e.preventDefault(); store(); };
@@ -287,13 +287,13 @@ function tick() {
     if (l !== lastSay) $('say').textContent = lastSay = l;
     if (!draft) paint();
     ambient();
-    $('qat').textContent = `en ${clock(t)}`;
+    $('qat').textContent = `at ${clock(t)}`;
   }
   requestAnimationFrame(tick);
 }
 if (v.requestVideoFrameCallback) { const f = (_, m) => { mediaT = m.mediaTime; v.requestVideoFrameCallback(f); }; v.requestVideoFrameCallback(f); }
 v.onplay = v.onpause = () => { $('play').innerHTML = icon(v.paused ? 'play' : 'pause'); };
-v.onerror = () => { $('hint').textContent = 'No se pudo cargar el video'; $('hint').hidden = false; };
+v.onerror = () => { $('hint').textContent = 'Could not load the video'; $('hint').hidden = false; };
 const seek = $('seek'), tAt = (e) => { const r = seek.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * dur(); };
 let drag = false;
 seek.onpointerdown = (e) => { if (draft || e.target.closest('.pin')) return; drag = true; seek.setPointerCapture(e.pointerId); go(tAt(e)); };
@@ -302,7 +302,7 @@ seek.onpointerup = seek.onpointercancel = () => { drag = false; };
 seek.onpointerleave = () => { $('tip').style.display = 'none'; };
 
 /* ---------- tools ---------- */
-const TOOLS = [['pen', 'Lápiz', 'P'], ['circle', 'Círculo', 'C'], ['arrow', 'Flecha', 'F'], ['rect', 'Recuadro', 'R']], COLORS = [['#ff3b30', 'Rojo'], ['#ffd60a', 'Amarillo'], ['#0a84ff', 'Azul']];
+const TOOLS = [['pen', 'Pen', 'P'], ['circle', 'Circle', 'C'], ['arrow', 'Arrow', 'A'], ['rect', 'Box', 'B']], COLORS = [['#ff3b30', 'Red'], ['#ffd60a', 'Yellow'], ['#0a84ff', 'Blue']];
 function renderTools() {
   $('tools').innerHTML = TOOLS.map(([k, n, q]) => `<button data-tool="${k}" aria-pressed="${k === tool}" title="${n} (${q})" aria-label="${n}">${icon(k)}</button>`).join('');
   $('colors').innerHTML = COLORS.map(([c, n]) => `<button class="dot" data-color="${c}" aria-pressed="${c === color}" aria-label="${n}" style="--c:${c}"><i></i></button>`).join('');
@@ -311,27 +311,27 @@ $('tools').onclick = (e) => { const b = e.target.closest('button'); if (b) { too
 $('colors').onclick = (e) => { const b = e.target.closest('button'); if (b) { color = b.dataset.color; renderTools(); } };
 
 /* ---------- notes ---------- */
-const ST = { question: 'Claude pregunta', read: 'Claude la está viendo', sent: 'Copiada' };
+const ST = { question: 'Claude asks', read: 'Claude is on it', sent: 'Copied' };
 const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
 const old = (n) => n.status === 'done' || n.status === 'ok'; // finished: can be cleared. Questions never are.
 let armed = null, lastKey = '', toastTimer = 0;
-// "Limpiar": finished notes go away, and the server deletes them for good once Deshacer is gone.
+// "Clear": finished notes go away, and the server deletes them for good once Undo is gone.
 async function clean(list) {
   if (draft || editing || !list.length) return;
   try {
     const { notes } = await api('/clear', 'POST', { notes: list });
     if (notes.includes(sel)) sel = null;
     await refresh(); renderList();
-    if (notes.length) toast(notes.length === 1 ? '1 nota borrada' : `${notes.length} notas borradas`, () => restore(notes));
+    if (notes.length) toast(notes.length === 1 ? '1 note deleted' : `${notes.length} notes deleted`, () => restore(notes));
   } catch (e) { say(e.message); }
 }
-async function restore(list) { toast(''); try { const r = await api('/restore', 'POST', { notes: list }); if (!r.notes.length) say('Ya estaban borradas.'); await refresh(); renderList(); } catch (e) { say(e.message); } }
+async function restore(list) { toast(''); try { const r = await api('/restore', 'POST', { notes: list }); if (!r.notes.length) say('They were already deleted.'); await refresh(); renderList(); } catch (e) { say(e.message); } }
 function toast(text, undoIt) {
   clearTimeout(toastTimer);
   $('toast').hidden = !text; $('toast').replaceChildren();
   if (!text) return foot();
   say('');
-  const b = el('button', '', 'Deshacer'); b.onclick = undoIt;
+  const b = el('button', '', 'Undo'); b.onclick = undoIt;
   $('toast').append(el('span', '', text), b); foot();
   toastTimer = setTimeout(() => toast(''), 10000);
 }
@@ -340,9 +340,9 @@ function toast(text, undoIt) {
 const shotUrl = (f) => `/shot/${id}/${encodeURIComponent(f)}`;
 function zoom(src) { $('zoomed').src = src; $('zoom').showModal(); }
 function thumb(src, onX) {
-  const t = el('span', 'th'), b = el('button'), img = el('img'); b.type = 'button'; b.setAttribute('aria-label', 'Ver imagen'); img.src = src; img.alt = ''; b.append(img);
+  const t = el('span', 'th'), b = el('button'), img = el('img'); b.type = 'button'; b.setAttribute('aria-label', 'View image'); img.src = src; img.alt = ''; b.append(img);
   b.onclick = (e) => { e.stopPropagation(); zoom(src); }; t.append(b);
-  if (onX) { const x = el('button', 'x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Quitar imagen'); x.onclick = (e) => { e.stopPropagation(); onX(); }; t.append(x); }
+  if (onX) { const x = el('button', 'x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Remove image'); x.onclick = (e) => { e.stopPropagation(); onX(); }; t.append(x); }
   return t;
 }
 function thumbs(list = [], cls = '') { const d = el('div', 'thumbs ' + cls); d.append(...list.map((f) => thumb(shotUrl(f)))); return d; }
@@ -360,8 +360,8 @@ function tray(names = [], onChange = () => {}) {
   t.add = async (files) => {
     t.jobs++;
     for (const f of files) {
-      if (t.items.length >= 8) { say('Hasta 8 imágenes por nota.'); break; }
-      try { const src = await readImage(f); t.items.push({ src, data: src }); dirty = true; } catch { say('No pude leer esa imagen.'); }
+      if (t.items.length >= 8) { say('Up to 8 images per note.'); break; }
+      try { const src = await readImage(f); t.items.push({ src, data: src }); dirty = true; } catch { say('Could not read that image.'); }
     }
     draw(); if (--t.jobs === 0) { waiters.forEach((w) => w()); waiters = []; }
   };
@@ -396,7 +396,7 @@ function sure(key, label, ask, fn) {
   b.onclick = (e) => { e.stopPropagation(); if (armed === key) { armed = null; fn(); } else { armed = key; renderList(); } };
   return b;
 }
-function withTimes(box, text) { // "Miralo en 3:04" takes you there
+function withTimes(box, text) { // "see 3:04" takes you there
   text.split(/(\b\d{1,2}:[0-5]\d(?:\.\d)?\b)/).forEach((p, i) => {
     if (i % 2 === 0) return box.append(p);
     const a = el('a', '', p), [m, s] = p.split(':'); a.href = '#';
@@ -404,16 +404,16 @@ function withTimes(box, text) { // "Miralo en 3:04" takes you there
     box.append(a);
   });
 }
-const blank = (n) => (n.images?.length && !n.shapes.length ? 'Sólo la imagen' : 'Sólo la marca');
+const blank = (n) => (n.images?.length && !n.shapes.length ? 'Image only' : 'Mark only');
 function row(n) {
   const on = n.n === sel, d = el('div', 'note' + (on ? ' sel' : '') + (old(n) ? ' old' : ''));
   d.tabIndex = 0; d.setAttribute('role', 'button'); d.dataset.n = n.n;
   d.onclick = () => pick(n.n);
   d.onkeydown = (e) => { if (e.key === 'Enter' && e.target === d) pick(n.n); };
   d.append(el('span', 'mk ' + n.status), el('time', '', clock(n.t)), el('div', 'txt', n.text || blank(n)));
-  if (n.status !== 'read') { // one note at a time: finished ones come back with Deshacer, the rest ask first
-    const k = 'rm' + n.n, x = el('button', 'rm' + (armed === k ? ' armed' : '')); x.title = 'Borrar esta nota'; x.setAttribute('aria-label', 'Borrar esta nota');
-    if (armed === k) x.textContent = '¿Borrar?'; else x.innerHTML = icon('trash');
+  if (n.status !== 'read') { // one note at a time: finished ones come back with Undo, the rest ask first
+    const k = 'rm' + n.n, x = el('button', 'rm' + (armed === k ? ' armed' : '')); x.title = 'Delete this note'; x.setAttribute('aria-label', 'Delete this note');
+    if (armed === k) x.textContent = 'Delete?'; else x.innerHTML = icon('trash');
     x.onclick = async (e) => {
       e.stopPropagation(); if (draft || editing) return;
       if (n.status === 'done') return clean([n.n]);
@@ -423,41 +423,41 @@ function row(n) {
     };
     d.append(x);
   }
-  const meta = [ST[n.status], n.scope === 'scene' ? 'Toda la escena' : n.scope === 'video' ? 'Todo el video' : ''].filter(Boolean).join(' · ');
+  const meta = [ST[n.status], n.scope === 'scene' ? 'Whole scene' : n.scope === 'video' ? 'Whole video' : ''].filter(Boolean).join(' · ');
   if (meta && (on || n.status === 'question')) d.append(el('div', 'more', meta));
-  if (on && n.marks?.length) { const m = el('div', 'more seen'); m.title = 'Esto es lo que Claude va a leer sobre tu marca'; m.append(el('b', '', 'Claude ve '), n.marks.join(' + ')); d.append(m); }
+  if (on && n.marks?.length) { const m = el('div', 'more seen'); m.title = 'This is what Claude will read about your mark'; m.append(el('b', '', 'Claude sees '), n.marks.join(' + ')); d.append(m); }
   const th = n.thread ?? [];
-  for (const m of on ? th : n.status === 'question' ? th.slice(-1) : []) { const x = el('div', 'more'); x.append(el('b', '', m.who === 'user' ? 'Vos ' : 'Claude ')); withTimes(x, m.text); d.append(x); if (on) d.append(thumbs(m.images, 'in')); }
+  for (const m of on ? th : n.status === 'question' ? th.slice(-1) : []) { const x = el('div', 'more'); x.append(el('b', '', m.who === 'user' ? 'You ' : 'Claude ')); withTimes(x, m.text); d.append(x); if (on) d.append(thumbs(m.images, 'in')); }
   if (!on && n.status !== 'question') return d;
   if (n.images?.length) d.querySelector('.txt').after(thumbs(n.images, 'in'));
-  if (on && n.origin && n.shot) { const f = el('figure'), img = el('img'); img.src = `/shot/${id}/${encodeURIComponent(n.shot)}?${n.createdAt}`; img.alt = 'Tu marca en la versión anterior'; f.append(el('figcaption', '', 'Antes'), img); d.append(f); }
+  if (on && n.origin && n.shot) { const f = el('figure'), img = el('img'); img.src = `/shot/${id}/${encodeURIComponent(n.shot)}?${n.createdAt}`; img.alt = 'Your mark on the previous version'; f.append(el('figcaption', '', 'Before'), img); d.append(f); }
   const acts = el('div', 'acts'), act = (label, fn) => { const b = el('button', '', label); b.onclick = (e) => { e.stopPropagation(); fn(); }; acts.append(b); };
-  if (n.status === 'done') act('Limpiar', () => clean([n.n]));
-  if (old(n) || n.status === 'question') act(n.status === 'question' ? 'Responder' : 'Pedir otro cambio', () => edit(d, n, 'reply', ''));
-  else act('Editar', () => edit(d, n, 'text', n.text));
-  acts.append(sure('del' + n.n, 'Borrar', '¿Borrar?', async () => { try { await api('/notes/' + n.n, 'DELETE'); await refresh(); } catch (e) { say(e.message); } }));
+  if (n.status === 'done') act('Clear', () => clean([n.n]));
+  if (old(n) || n.status === 'question') act(n.status === 'question' ? 'Reply' : 'Ask for another change', () => edit(d, n, 'reply', ''));
+  else act('Edit', () => edit(d, n, 'text', n.text));
+  acts.append(sure('del' + n.n, 'Delete', 'Delete?', async () => { try { await api('/notes/' + n.n, 'DELETE'); await refresh(); } catch (e) { say(e.message); } }));
   d.append(acts); return d;
 }
 function renderList() {
   if (!S) return;
   lastKey = keyOf(S);
   const notes = [...S.notes].sort((a, b) => a.t - b.t), list = $('list'), top = list.scrollTop, fresh = notes.filter((n) => !old(n)), done = notes.filter((n) => n.status === 'done'), kids = fresh.map(row), foc = document.activeElement?.closest?.('.note')?.dataset.n;
-  if (!fresh.length) kids.push(el('p', 'empty', done.length ? 'Dibujá sobre el video para dejar una nota nueva.' : 'Cuando quieras cambiar algo, dibujá sobre el video. Se pausa solo y te deja escribir.'));
+  if (!fresh.length) kids.push(el('p', 'empty', done.length ? 'Draw on the video to leave a new note.' : 'To change something, draw on the video: it pauses and lets you write. Or type in the box below it.'));
   const group = (cls, label, ...btns) => { const g = el('div', 'group ' + cls), x = el('span'); x.append(...btns); g.append(label, x); kids.push(g); };
   const btn = (text, title, fn) => { const b = el('button', '', text); b.title = title; b.onclick = fn; return b; };
   if (done.length) {
-    group('clear', el('span', '', done.length === 1 ? 'Ya hecha' : 'Ya hechas'), btn(`Limpiar ${done.length === 1 ? 'nota vieja' : `${done.length} notas viejas`}`, 'Borrar estas notas y sus capturas', () => clean(done.map((n) => n.n))));
+    group('clear', el('span', '', 'Done'), btn(`Clear ${done.length === 1 ? 'old note' : `${done.length} old notes`}`, 'Delete these notes and their screenshots', () => clean(done.map((n) => n.n))));
     kids.push(...done.map(row));
   }
   list.replaceChildren(...kids); list.scrollTop = top;
   if (foc) list.querySelector(`.note[data-n="${foc}"]`)?.focus({ preventScroll: true });
   $('pins').replaceChildren(...notes.filter((n) => n.status !== 'ok').map((n) => {
     const b = el('button', 'pin ' + n.status + (n.n === sel ? ' sel' : '')); b.append(el('i', 'mk ' + n.status));
-    b.style.left = n.t / dur() * 100 + '%'; b.dataset.tip = `${clock(n.t)}  ${n.text || blank(n)}`; b.setAttribute('aria-label', `Nota ${n.n}, ${clock(n.t)}: ${n.text}`); b.onclick = () => pick(n.n); return b;
+    b.style.left = n.t / dur() * 100 + '%'; b.dataset.tip = `${clock(n.t)}  ${n.text || blank(n)}`; b.setAttribute('aria-label', `Note ${n.n}, ${clock(n.t)}: ${n.text}`); b.onclick = () => pick(n.n); return b;
   }));
   const k = notes.filter((n) => ['draft', 'sent'].includes(n.status)).length, open = notes.filter((n) => n.status === 'read').length;
-  $('send').hidden = !k; $('send').textContent = k === 1 ? 'Copiar 1 nota' : `Copiar ${k} notas`; foot();
-  $('live').textContent = open ? `Claude tiene ${open} ${open === 1 ? 'nota' : 'notas'}` : clock(dur());
+  $('send').hidden = !k; $('send').textContent = k === 1 ? 'Copy 1 note' : `Copy ${k} notes`; foot();
+  $('live').textContent = open ? `Claude has ${open} ${open === 1 ? 'note' : 'notes'}` : clock(dur());
 }
 function pick(k) { if (draft || editing) return; const n = S.notes.find((x) => x.n === k); if (k === sel) { go(n.t); v.pause(); return; } v.pause(); sel = k; armed = null; unhint(); go(n.t); renderList(); document.querySelector('.note.sel')?.scrollIntoView({ block: 'nearest' }); }
 function patch(n, data) { return saving = patchNow(n, data); }
@@ -466,7 +466,7 @@ let editing = false;
 function edit(d, n, key, value) {
   editing = true;
   const a = el('textarea'), tr = tray(key === 'text' ? n.images : []);
-  a.value = value; a.placeholder = key === 'reply' ? 'Escribí, pegá una imagen y Enter' : '';
+  a.value = value; a.placeholder = key === 'reply' ? 'Type, paste an image, then Enter' : '';
   const done = async (ok) => {
     if (!editing) return;
     if (ok) await tr.ready();
@@ -482,23 +482,23 @@ function edit(d, n, key, value) {
   pasteInto = tr; d.append(box); a.focus(); box.scrollIntoView({ block: 'nearest' });
 }
 // Nothing is sent: the user pastes this under whatever they are writing to Claude.
-const forChat = (notes) => [`Notas sobre el video ${S.name}:`, '', ...notes.map((n) => {
+const forChat = (notes) => [`Notes on the video ${S.name}:`, '', ...notes.map((n) => {
   const last = n.thread?.at(-1), said = last?.who === 'user' ? `${n.text || blank(n)} → ${last.text}` : n.text || blank(n);
-  return `- Nota ${n.n} (${clock(n.t)}): ${said.replace(/\s*\n\s*/g, ' ')}`;
-}), '', 'Antes de editar, mirá el cuadro y la marca de cada una (skill video-review):', `node ~/.agents/skills/video-review/scripts/review.mjs notes '${S.video.replace(/'/g, "'\\''")}'`].join('\n');
+  return `- Note ${n.n} (${clock(n.t)}): ${said.replace(/\s*\n\s*/g, ' ')}`;
+}), '', 'Before editing, look at the frame and mark of each one (video-review skill):', `node ~/.agents/skills/video-review/scripts/review.mjs notes '${S.video.replace(/'/g, "'\\''")}'`].join('\n');
 async function toClipboard(text) { // text: a promise, so the click still counts as the user's gesture in Safari
   try { await navigator.clipboard.write([new ClipboardItem({ 'text/plain': text.then((x) => new Blob([x], { type: 'text/plain' })) })]); return; } catch {}
   const a = el('textarea'); a.value = await text; a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select();
-  const ok = document.execCommand('copy'); a.remove(); if (!ok) throw new Error('el navegador no me dejó usar el portapapeles.');
+  const ok = document.execCommand('copy'); a.remove(); if (!ok) throw new Error('the browser did not allow clipboard access.');
 }
 let saving = null, saidTimer;
 $('send').onclick = async () => {
-  if (draft) return say('Primero guardá la nota que estás escribiendo (Enter).');
+  if (draft) return say('Save the note you are writing first (Enter).');
   const text = (async () => {
     await saving; await api('/send', 'POST'); await refresh();
     return forChat(S.notes.filter((n) => n.status === 'sent').sort((a, b) => a.t - b.t));
   })();
-  try { await toClipboard(text); say('Copiado. Pegalo con ⌘V en el chat.'); } catch (e) { say('No se copió: ' + e.message); }
+  try { await toClipboard(text); say('Copied. Paste it into the chat with ⌘V.'); } catch (e) { say('Not copied: ' + e.message); }
   clearTimeout(saidTimer); saidTimer = setTimeout(() => say(''), 6000);
 };
 
@@ -522,7 +522,7 @@ const qreset = () => { qtray = tray([], qsize); $('qtray').replaceChildren(qtray
 function qsize() { qtxt.style.height = 'auto'; qtxt.style.height = qtxt.scrollHeight + 'px'; $('qsend').disabled = qbusy || (!qtxt.value.trim() && !qtray?.items.length && !qtray?.jobs); }
 function qscope() {
   const want = $('qscope').value;
-  $('qscope').innerHTML = `<option value="moment">Este momento</option>${sceneAt(now()) ? '<option value="scene">Toda la escena</option>' : ''}<option value="video">Todo el video</option>`;
+  $('qscope').innerHTML = `<option value="moment">This moment</option>${sceneAt(now()) ? '<option value="scene">Whole scene</option>' : ''}<option value="video">Whole video</option>`;
   if ([...$('qscope').options].some((o) => o.value === want)) $('qscope').value = want;
 }
 function quickAdd(files) { qtxt.focus(); qtray.add(files); }
@@ -545,7 +545,7 @@ qtxt.addEventListener('keydown', (e) => {
 for (const b of ['mic', 'qsend']) $(b).addEventListener('pointerdown', (e) => e.preventDefault()); // keep the caret in the box
 $('mic').onclick = () => { // Hex and Wispr Flow type into whatever box has the caret
   qtxt.focus(); $('mic').classList.add('on');
-  qtxt.placeholder = 'Usá tu atajo de Hex o Wispr Flow y hablá: lo que digas cae acá.';
+  qtxt.placeholder = 'Use your Hex or Wispr Flow shortcut and speak: your words land here.';
 };
 qform.onsubmit = (e) => { e.preventDefault(); qstore(); };
 async function qstore() {
@@ -556,7 +556,7 @@ async function qstore() {
   try {
     await api('/notes', 'POST', { images: qtray.fresh(), t: now(), scope: $('qscope').value, text, shapes: [], ...grab([]) });
     qtxt.value = ''; qreset(); say(''); qbusy = false; qtxt.blur(); await refresh(); renderList();
-  } catch (e) { say('No se guardó: ' + e.message); }
+  } catch (e) { say('Not saved: ' + e.message); }
   qbusy = false; qsize();
 }
 
@@ -581,7 +581,7 @@ function fit() {
 }
 new ResizeObserver(fit).observe($('stage'));
 async function refresh() {
-  try { S = await api(); } catch (e) { return say('Se perdió la conexión con el revisor.'); }
+  try { S = await api(); } catch (e) { return say('Lost the connection to the review server.'); }
   if (!editing && keyOf(S) !== lastKey) renderList();
 }
 const keyOf = (s) => JSON.stringify(s.notes);
